@@ -12,17 +12,19 @@ import Achievements from '@/components/sections/Achievements';
 import Contact from '@/components/sections/Contact';
 import Footer from '@/components/sections/Footer';
 import AIAssistant from '@/components/ui/AIAssistant';
+import CyberHUD from '@/components/ui/CyberHUD';
 
 export default function Home() {
   return (
-    <motion.main 
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-      className="relative flex min-h-screen flex-col items-center justify-between selection:bg-accent selection:text-white"
+    <motion.main
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5, ease: 'easeOut' }}
+      className="relative flex min-h-screen flex-col items-center justify-between selection:bg-cyan-400 selection:text-black"
     >
       <Navbar />
-      <div className="w-full">
+      <CyberHUD />
+      <div className="w-full relative z-10">
         <Hero />
         <About />
         <Skills />

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   IoStarOutline,
@@ -10,10 +10,9 @@ import {
   IoCloseOutline,
   IoEyeOutline,
   IoSparklesOutline,
-  IoGlobeOutline
+  IoGlobeOutline,
 } from 'react-icons/io5';
 import SystemTag from '../ui/SystemTag';
-
 import { achievements as achievementsData } from '@/utils/portfolioData';
 
 const iconMap = {
@@ -25,60 +24,70 @@ const iconMap = {
   globe: IoGlobeOutline,
 };
 
-const achievements = achievementsData.map(ach => ({
+const achievements = achievementsData.map((ach) => ({
   ...ach,
-  icon: iconMap[ach.iconName]
+  icon: iconMap[ach.iconName] || IoRibbonOutline,
 }));
 
 export default function Achievements() {
   const [selectedImage, setSelectedImage] = useState(null);
 
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setSelectedImage(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
-    <section id="achievements" className="py-16 sm:py-32 px-6 bg-muted/30">
+    <section
+      id="achievements"
+      className="py-20 sm:py-32 px-4 sm:px-6 relative bg-[#0d0d15]/60 border-y border-cyan-400/10"
+    >
       <div className="max-w-7xl mx-auto">
-        <header className="mb-12 sm:mb-20">
-          <div className="mb-6">
+        <header className="mb-12 sm:mb-16">
+          <div className="mb-5">
             <SystemTag label="RECORDS" value="CERTIFICATIONS" />
           </div>
-          <h2 className="text-display-lg font-bold tracking-tight">
-            Qualifications.
+          <h2 className="font-cyber text-display-lg font-extrabold tracking-tight">
+            Verified <span className="text-cyan-400 neon-glow">Vault.</span>
           </h2>
         </header>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {achievements.map((item, index) => {
             const Icon = item.icon;
             return (
               <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 20 }}
+                key={item.id}
+                initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
+                transition={{ delay: index * 0.06 }}
               >
-                <div 
+                <div
                   onClick={() => setSelectedImage(item.image)}
-                  className="p-8 h-full flex flex-col bg-background border border-border rounded-xl group hover:border-muted-foreground/30 hover:shadow-lg cursor-pointer transition-all duration-300 relative overflow-hidden"
+                  className="glass-panel p-6 h-full flex flex-col rounded-xl group border-cyan-400/20 hover:border-cyan-400/70 hover:shadow-[0_0_25px_rgba(0,255,255,0.2)] cursor-pointer transition-all duration-300 relative overflow-hidden"
                 >
-                  {/* Subtle Background Glow on Hover */}
-                  <div className="absolute inset-0 bg-gradient-to-b from-accent/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-                  <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center text-xl text-muted-foreground group-hover:text-foreground group-hover:bg-border transition-all duration-300 mb-6">
+                  <div className="w-11 h-11 rounded-lg bg-cyan-400/10 border border-cyan-400/30 flex items-center justify-center text-xl text-cyan-300 group-hover:bg-cyan-400 group-hover:text-black transition-all duration-300 mb-5">
                     <Icon />
                   </div>
-                  <h3 className="font-bold text-lg mb-2 group-hover:text-accent transition-colors duration-300">{item.title}</h3>
-                  <div className="text-xs font-semibold text-muted-foreground tracking-wide uppercase mb-6">
+
+                  <h3 className="font-cyber font-bold text-base sm:text-lg mb-1.5 text-foreground group-hover:text-cyan-300 transition-colors">
+                    {item.title}
+                  </h3>
+                  <div className="font-mono text-[11px] text-[#8c8cb8] tracking-wider uppercase mb-6">
                     {item.institution}
                   </div>
-                  
-                  {/* Hover Eye Overlay Indicator */}
-                  <div className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-foreground flex items-center gap-1.5 text-xs font-semibold">
-                    <IoEyeOutline className="text-base" /> VIEW
+
+                  <div className="absolute top-5 right-5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-cyan-300 flex items-center gap-1 font-mono text-[11px]">
+                    <IoEyeOutline className="text-sm" /> INSPECT
                   </div>
 
-                  <div className="mt-auto pt-4 border-t border-border w-full flex items-center justify-between z-10">
-                    <span className="text-xs font-semibold text-muted-foreground uppercase">SCORE_OUTPUT</span>
-                    <span className="text-xs font-bold text-foreground px-2 py-0.5 rounded bg-muted border border-border">
+                  <div className="mt-auto pt-4 border-t border-cyan-400/15 w-full flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] text-[#6b6b8d] uppercase">SCORE</span>
+                    <span className="font-mono text-[11px] font-bold text-cyan-300 px-2 py-0.5 rounded bg-cyan-400/10 border border-cyan-400/30">
                       {item.score}
                     </span>
                   </div>
@@ -89,7 +98,7 @@ export default function Achievements() {
         </div>
       </div>
 
-      {/* Certificate Image Lightbox Modal */}
+      {/* Cyber HUD Certificate Lightbox */}
       <AnimatePresence>
         {selectedImage && (
           <motion.div
@@ -99,41 +108,39 @@ export default function Achievements() {
             onClick={() => setSelectedImage(null)}
             className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 backdrop-blur-md p-4 md:p-10 cursor-zoom-out"
           >
-            <button 
+            <button
               onClick={() => setSelectedImage(null)}
-              className="absolute top-4 right-4 sm:top-6 sm:right-6 text-white hover:text-accent transition-colors p-2 bg-white/10 hover:bg-white/20 rounded-full z-50 cursor-pointer"
+              className="absolute top-4 right-4 sm:top-6 sm:right-6 text-cyan-300 hover:text-black hover:bg-cyan-400 transition-colors p-2.5 bg-[#111118] border border-cyan-400/40 rounded-lg z-50 cursor-pointer"
               aria-label="Close modal"
             >
-              <IoCloseOutline className="text-3xl" />
+              <IoCloseOutline className="text-2xl" />
             </button>
 
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.92, opacity: 0, y: 18 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 250 }}
+              exit={{ scale: 0.92, opacity: 0, y: 18 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-5xl max-h-[80vh] w-full flex flex-col items-center justify-center p-2 rounded-2xl bg-muted/20 border border-white/10 overflow-hidden cursor-default"
+              className="relative max-w-5xl max-h-[80vh] w-full flex flex-col items-center justify-center p-3 rounded-xl glass-panel border border-cyan-400/50 shadow-[0_0_50px_rgba(0,255,255,0.25)] overflow-hidden cursor-default"
             >
-              <img 
-                src={selectedImage} 
-                alt="Certificate View" 
-                className="max-w-full max-h-[75vh] object-contain rounded-lg shadow-2xl selection:bg-transparent"
+              <img
+                src={selectedImage}
+                alt="Certificate View"
+                className="max-w-full max-h-[74vh] object-contain rounded-lg"
               />
             </motion.div>
 
-            <motion.a 
+            <motion.a
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
-              transition={{ delay: 0.2 }}
-              href={selectedImage} 
-              target="_blank" 
-              rel="noopener noreferrer" 
+              href={selectedImage}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="mt-6 px-6 py-3 rounded-lg bg-white text-black hover:bg-accent hover:text-white transition-all font-mono text-xs font-bold tracking-widest uppercase flex items-center gap-2 cursor-pointer shadow-lg"
+              className="mt-5 px-6 py-3 rounded-lg bg-cyan-400 text-black hover:bg-cyan-300 transition-all font-mono text-xs font-bold tracking-widest uppercase flex items-center gap-2 cursor-pointer shadow-[0_0_20px_rgba(0,255,255,0.4)]"
             >
-              <IoEyeOutline className="text-base" /> Open in New Tab
+              <IoEyeOutline className="text-base" /> Open Full Resolution
             </motion.a>
           </motion.div>
         )}

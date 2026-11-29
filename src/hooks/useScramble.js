@@ -18,8 +18,8 @@ export function useScramble(text, intervalMs = 6000) {
         text
           .split('')
           .map((char, index) => {
-            if (index < iteration) {
-              return text[index]; // Resolved character
+            if (char === ' ' || index < iteration) {
+              return text[index]; // Preserve spaces and resolved characters
             }
             return HEX_CHARS[Math.floor(Math.random() * HEX_CHARS.length)];
           })

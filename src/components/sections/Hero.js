@@ -1,9 +1,25 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { IoArrowForwardOutline } from 'react-icons/io5';
+import { IoArrowForwardOutline, IoTerminalOutline, IoShieldCheckmarkOutline, IoHardwareChipOutline } from 'react-icons/io5';
+
+const BOOT_LINES = [
+  'NEURAL_LINK // ESTABLISHED',
+  'KERNEL_SHIELD // ACTIVE',
+  'AI_VISION_CORE // ONLINE',
+];
 
 export default function Hero() {
+  const [bootIndex, setBootIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setBootIndex((prev) => (prev + 1) % BOOT_LINES.length);
+    }, 2800);
+    return () => clearInterval(interval);
+  }, []);
+
   // 3D Parallax Logic
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -11,17 +27,17 @@ export default function Hero() {
   const mouseXSpring = useSpring(x, { stiffness: 90, damping: 28 });
   const mouseYSpring = useSpring(y, { stiffness: 90, damping: 28 });
 
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["6deg", "-6deg"]);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-6deg", "6deg"]);
-  const translateX = useTransform(mouseXSpring, [-0.5, 0.5], ["-16px", "16px"]);
-  const translateY = useTransform(mouseYSpring, [-0.5, 0.5], ["-16px", "16px"]);
+  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ['8deg', '-8deg']);
+  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ['-8deg', '8deg']);
+  const translateX = useTransform(mouseXSpring, [-0.5, 0.5], ['-18px', '18px']);
+  const translateY = useTransform(mouseYSpring, [-0.5, 0.5], ['-18px', '18px']);
+  const ringTranslateX = useTransform(mouseXSpring, [-0.5, 0.5], ['14px', '-14px']);
+  const ringTranslateY = useTransform(mouseYSpring, [-0.5, 0.5], ['14px', '-14px']);
 
   const handleMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const xPct = (e.clientX - rect.left) / rect.width - 0.5;
-    const yPct = (e.clientY - rect.top) / rect.height - 0.5;
-    x.set(xPct);
-    y.set(yPct);
+    x.set((e.clientX - rect.left) / rect.width - 0.5);
+    y.set((e.clientY - rect.top) / rect.height - 0.5);
   };
 
   const handleMouseLeave = () => {
@@ -33,94 +49,192 @@ export default function Hero() {
     <section
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[100svh] flex flex-col justify-between pt-24 sm:pt-28 pb-10 sm:pb-14 px-6 overflow-hidden perspective-[1200px]"
+      className="relative min-h-[100svh] flex flex-col justify-between pt-24 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-6 overflow-hidden perspective-[1200px]"
     >
-      {/* Background Subtle Radial Decor */}
-      <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.03)_0%,transparent_60%)] dark:bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.02)_0%,transparent_60%)] pointer-events-none" />
+      {/* Cyberpunk Radial Reactor Glow */}
+      <div
+        className="absolute inset-0 z-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 45%, rgba(0,255,255,0.10) 0%, rgba(255,0,255,0.04) 35%, transparent 70%)',
+        }}
+      />
 
       <div className="max-w-7xl mx-auto w-full relative z-10 flex-1 flex flex-col justify-between items-center text-center">
+        {/* Top Live Boot Telemetry Strip */}
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#111118]/90 border border-cyan-400/30 shadow-[0_0_15px_rgba(0,255,255,0.15)] font-mono text-[11px] sm:text-xs tracking-widest uppercase text-cyan-300 mb-2"
+        >
+          <span className="w-2 h-2 rounded-full bg-[#39FF14] animate-pulse shadow-[0_0_8px_#39FF14]" />
+          <span>{BOOT_LINES[bootIndex]}</span>
+          <span className="text-fuchsia-400 hidden sm:inline">// v4.6</span>
+        </motion.div>
 
-        {/* Center Stage: Layered Overlay Composition */}
-        <div className="relative w-full flex-1 flex flex-col items-center justify-center my-auto min-h-[560px] sm:min-h-[640px] lg:min-h-[720px]">
-
-          {/* Layer 1 (Background Typography): Editorial Outline + Soft Fill */}
+        {/* Center Stage: Layered Holographic Composition */}
+        <div className="relative w-full flex-1 flex flex-col items-center justify-center my-auto min-h-[540px] sm:min-h-[620px] lg:min-h-[680px]">
+          {/* Layer 1: Giant Glitch Typography */}
           <h1 className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none z-0">
             <span
-              className="text-[14vw] sm:text-[12vw] font-black uppercase tracking-[-0.04em] leading-[0.84] text-foreground/20 dark:text-foreground/25 [-webkit-text-stroke:1px_rgba(0,0,0,0.2)] dark:[-webkit-text-stroke:1.5px_rgba(255,255,255,0.35)] whitespace-nowrap transition-all duration-300"
+              data-text="SECURING"
+              className="glitch-text font-cyber text-[13vw] sm:text-[10.5vw] font-black uppercase tracking-[-0.03em] leading-[0.86] text-cyan-400/15 [-webkit-text-stroke:1px_rgba(0,255,255,0.4)] whitespace-nowrap"
             >
               SECURING
             </span>
             <span
-              className="text-[14vw] sm:text-[12vw] font-black uppercase tracking-[-0.04em] leading-[0.84] text-foreground/20 dark:text-foreground/25 [-webkit-text-stroke:1px_rgba(0,0,0,0.2)] dark:[-webkit-text-stroke:1.5px_rgba(255,255,255,0.35)] whitespace-nowrap transition-all duration-300"
+              data-text="SYSTEMS."
+              className="glitch-text font-cyber text-[13vw] sm:text-[10.5vw] font-black uppercase tracking-[-0.03em] leading-[0.86] text-fuchsia-400/10 [-webkit-text-stroke:1px_rgba(255,0,255,0.35)] whitespace-nowrap mt-2"
             >
               SYSTEMS.
             </span>
           </h1>
 
-          {/* Layer 2: Atmospheric Depth Chamber (Dark vignette separates text behind Dhruv) */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] sm:w-[780px] h-[560px] sm:h-[780px] bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.72)_25%,transparent_75%)] pointer-events-none z-[1]" />
-
-          {/* Soft indigo rim-light aura directly behind his head/shoulders */}
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] sm:w-[540px] h-[380px] sm:h-[540px] rounded-full bg-accent/25 dark:bg-accent/30 blur-3xl pointer-events-none z-[2]" />
-
-          {/* Layer 3: Centered 3D Cutout Portrait (Enlarged Heroic Scale) */}
+          {/* Layer 2: 3D Holographic Rotating Targeting Rings */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 25 }}
+            style={{ x: ringTranslateX, y: ringTranslateY }}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] sm:w-[520px] sm:h-[520px] lg:w-[600px] lg:h-[600px] pointer-events-none z-[1]"
+          >
+            <svg viewBox="0 0 400 400" className="w-full h-full animate-[spin_28s_linear_infinite]">
+              <circle
+                cx="200"
+                cy="200"
+                r="190"
+                fill="none"
+                stroke="rgba(0,255,255,0.22)"
+                strokeWidth="1"
+                strokeDasharray="12 8 2 8"
+              />
+              <circle
+                cx="200"
+                cy="200"
+                r="165"
+                fill="none"
+                stroke="rgba(255,0,255,0.18)"
+                strokeWidth="1"
+                strokeDasharray="40 20"
+              />
+            </svg>
+            <svg
+              viewBox="0 0 400 400"
+              className="w-full h-full absolute inset-0 animate-[spin_18s_linear_infinite_reverse]"
+            >
+              <circle
+                cx="200"
+                cy="200"
+                r="140"
+                fill="none"
+                stroke="rgba(0,255,255,0.3)"
+                strokeWidth="1.5"
+                strokeDasharray="6 18"
+              />
+            </svg>
+          </motion.div>
+
+          {/* Neon Aura Behind Portrait */}
+          <div className="absolute top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[460px] h-[320px] sm:h-[460px] rounded-full bg-cyan-400/15 blur-[90px] pointer-events-none z-[2]" />
+
+          {/* Floating Left Telemetry Badge */}
+          <motion.div
+            animate={{ y: [0, -8, 0] }}
+            transition={{ repeat: Infinity, duration: 3.4, ease: 'easeInOut' }}
+            className="hidden lg:flex absolute left-[8%] top-[28%] z-20 glass-panel px-3.5 py-2 rounded-lg border border-cyan-400/35 items-center gap-2.5 shadow-[0_0_20px_rgba(0,255,255,0.15)]"
+          >
+            <IoShieldCheckmarkOutline className="text-cyan-400 text-lg" />
+            <div className="text-left font-mono">
+              <div className="text-[10px] text-cyan-400/70">CLEARANCE</div>
+              <div className="text-xs font-bold text-cyan-200">KERNEL_RESEARCH</div>
+            </div>
+          </motion.div>
+
+          {/* Floating Right Telemetry Badge */}
+          <motion.div
+            animate={{ y: [0, 8, 0] }}
+            transition={{ repeat: Infinity, duration: 3.8, ease: 'easeInOut' }}
+            className="hidden lg:flex absolute right-[8%] top-[36%] z-20 glass-panel px-3.5 py-2 rounded-lg border border-fuchsia-400/35 items-center gap-2.5 shadow-[0_0_20px_rgba(255,0,255,0.15)]"
+          >
+            <IoHardwareChipOutline className="text-fuchsia-400 text-lg" />
+            <div className="text-left font-mono">
+              <div className="text-[10px] text-fuchsia-400/70">AI_SYSTEMS</div>
+              <div className="text-xs font-bold text-fuchsia-200">SARDET // INFOOS</div>
+            </div>
+          </motion.div>
+
+          {/* Layer 3: Centered 3D Holographic Portrait */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 24 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
             style={{
               rotateX,
               rotateY,
               x: translateX,
               y: translateY,
-              transformStyle: "preserve-3d"
+              transformStyle: 'preserve-3d',
             }}
-            className="relative z-10 flex items-end justify-center h-[520px] sm:h-[620px] lg:h-[700px] max-w-[480px] sm:max-w-[580px] w-full cursor-pointer group"
+            className="relative z-10 flex items-end justify-center h-[420px] sm:h-[520px] lg:h-[600px] max-w-[380px] sm:max-w-[500px] w-full cursor-pointer group"
           >
-            {/* Cutout Image with seamless bottom fade and rich contact drop-shadow */}
+            {/* HUD Corner Reticles around portrait */}
+            <div className="absolute inset-x-8 top-6 bottom-12 pointer-events-none z-20">
+              <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-cyan-400/70" />
+              <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-cyan-400/70" />
+              <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-fuchsia-400/70" />
+              <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-fuchsia-400/70" />
+            </div>
+
             <img
               src="/profile/profile.png"
               alt="Dhruv Gohel"
-              className="relative z-10 max-h-full w-auto object-contain filter grayscale contrast-120 brightness-95 group-hover:grayscale-0 transition-all duration-1000 [mask-image:radial-gradient(ellipse_80%_80%_at_50%_45%,black_45%,transparent_98%)] drop-shadow-[0_15px_30px_rgba(0,0,0,0.5)] drop-shadow-[0_0_25px_rgba(99,102,241,0.2)]"
+              className="relative z-10 max-h-full w-auto object-contain contrast-125 brightness-95 saturate-75 group-hover:saturate-110 transition-all duration-700 [mask-image:radial-gradient(ellipse_80%_82%_at_50%_45%,black_48%,transparent_98%)] drop-shadow-[0_0_25px_rgba(0,255,255,0.32)]"
             />
           </motion.div>
 
-          {/* Layer 4: Foreground Bio & Action Buttons */}
+          {/* Layer 4: Foreground Cyber Bio & Interactive Console Buttons */}
           <div className="relative z-20 -mt-6 sm:-mt-10 flex flex-col items-center">
-
-            {/* Bio Narrative */}
             <motion.p
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-              className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed"
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="text-sm sm:text-base md:text-lg text-[#a8a8d8] max-w-2xl mx-auto leading-relaxed bg-[#0a0a0f]/75 backdrop-blur-md px-5 py-3 rounded-xl border border-cyan-400/20"
             >
-              I am <span className="font-semibold text-foreground">Dhruv Gohel</span>, an OS Security Researcher and Engineer focused on tactical defense, kernel-level exploit research, and highly resilient architecture.
+              I am <span className="font-cyber font-bold text-cyan-300 neon-glow">DHRUV GOHEL</span> — OS Security Researcher, AI Systems Architect &amp; Engineer building{' '}
+              <span className="text-fuchsia-300 font-medium">kernel-level defenses</span> and{' '}
+              <span className="text-cyan-300 font-medium">autonomous intelligence</span>.
             </motion.p>
 
             {/* Action Buttons */}
             <motion.div
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3, ease: "easeOut" }}
-              className="flex items-center justify-center gap-4 mt-6"
+              transition={{ duration: 0.6, delay: 0.3 }}
+              className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-6"
             >
               <a
                 href="#projects"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-foreground text-background font-sans text-xs sm:text-sm font-semibold tracking-wide uppercase hover:bg-accent hover:text-white transition-all shadow-lg cursor-pointer group"
+                className="cyber-clip-sm inline-flex items-center gap-2.5 px-7 py-3.5 bg-cyan-400 text-black font-mono text-xs sm:text-sm font-bold tracking-widest uppercase hover:bg-cyan-300 hover:shadow-[0_0_25px_rgba(0,255,255,0.65)] transition-all cursor-pointer group"
               >
                 <span>Explore Systems</span>
-                <IoArrowForwardOutline className="text-sm group-hover:translate-x-1 transition-transform" />
+                <IoArrowForwardOutline className="text-base group-hover:translate-x-1 transition-transform" />
               </a>
+
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('open-cyber-terminal'))}
+                className="cyber-clip-sm inline-flex items-center gap-2 px-6 py-3.5 bg-[#111118]/90 border border-cyan-400/40 hover:border-fuchsia-400 hover:text-fuchsia-300 font-mono text-xs sm:text-sm font-semibold tracking-widest uppercase text-cyan-300 transition-all cursor-pointer shadow-[0_0_15px_rgba(0,255,255,0.12)]"
+              >
+                <IoTerminalOutline className="text-base" />
+                <span>Launch Terminal</span>
+              </button>
+
               <a
                 href="#about"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-border hover:border-foreground/50 font-sans text-xs sm:text-sm font-semibold tracking-wide uppercase text-muted-foreground hover:text-foreground transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded border border-white/15 hover:border-cyan-400/50 font-mono text-xs sm:text-sm font-semibold tracking-wider uppercase text-[#8c8cb8] hover:text-cyan-200 transition-all cursor-pointer"
               >
                 <span>Mission Dossier</span>
               </a>
             </motion.div>
           </div>
-
         </div>
       </div>
     </section>

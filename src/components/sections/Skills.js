@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { IoShieldCheckmarkOutline, IoCodeSlashOutline, IoTerminalOutline } from 'react-icons/io5';
 import SystemTag from '../ui/SystemTag';
-
+import GlassCard from '../ui/GlassCard';
 import { skills as skillsData } from '@/utils/portfolioData';
 
 const iconMap = {
@@ -13,9 +13,27 @@ const iconMap = {
   tools: IoTerminalOutline,
 };
 
-const categories = skillsData.map(cat => ({
+const powerLevels = {
+  'OS Security': 95,
+  'Kernel Exploitation': 90,
+  'Penetration Testing': 92,
+  'Digital Forensics': 88,
+  'Binary Analysis': 89,
+  'React / Next.js': 95,
+  'Python / Django': 94,
+  PostgreSQL: 88,
+  'Node.js': 91,
+  'API Architecture': 93,
+  Metasploit: 90,
+  Wireshark: 92,
+  'Burp Suite': 91,
+  'GDB / OllyDbg': 87,
+  PowerShell: 93,
+};
+
+const categories = skillsData.map((cat) => ({
   ...cat,
-  icon: iconMap[cat.id]
+  icon: iconMap[cat.id],
 }));
 
 export default function Skills() {
@@ -24,105 +42,144 @@ export default function Skills() {
 
   useEffect(() => {
     if (isPaused) return;
-
     const interval = setInterval(() => {
-      setActive((prevActive) => {
-        const currentIndex = categories.findIndex(cat => cat.id === prevActive);
-        const nextIndex = (currentIndex + 1) % categories.length;
-        return categories[nextIndex].id;
+      setActive((prev) => {
+        const idx = categories.findIndex((cat) => cat.id === prev);
+        return categories[(idx + 1) % categories.length].id;
       });
-    }, 2000);
-
+    }, 3500);
     return () => clearInterval(interval);
   }, [isPaused]);
 
   return (
-    <section id="skills" className="py-16 sm:py-32 px-6 bg-muted/30">
+    <section id="skills" className="py-20 sm:py-32 px-4 sm:px-6 relative bg-[#0d0d15]/60 border-y border-cyan-400/10">
       <div className="max-w-7xl mx-auto">
-        <header className="mb-12 sm:mb-16">
-          <div className="mb-6">
-            <SystemTag label="CAPABILITY" value="CORE_STACK" />
+        <header className="mb-12 sm:mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <div className="mb-5">
+              <SystemTag label="CAPABILITY" value="CORE_STACK" />
+            </div>
+            <h2 className="font-cyber text-display-lg font-extrabold tracking-tight">
+              Technical <span className="text-cyan-400 neon-glow">Arsenal.</span>
+            </h2>
           </div>
-          <h2 className="text-display-lg font-bold tracking-tight">
-            Technical Arsenal.
-          </h2>
+          <div className="font-mono text-xs text-cyan-400/70 border border-cyan-400/25 px-3 py-1.5 rounded bg-[#0a0a0f]/80">
+            {isPaused ? '[MANUAL_OVERRIDE]' : '[AUTO_CYCLE: ACTIVE]'}
+          </div>
         </header>
 
-        <div 
-          className="grid lg:grid-cols-[1fr_2fr] gap-6 lg:gap-12"
+        <div
+          className="grid lg:grid-cols-[1fr_2fr] gap-6 lg:gap-10"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          {/* Tabs */}
-          <div className="flex flex-row lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-4 lg:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-6 px-6 lg:mx-0 lg:px-0">
-            {categories.map((cat, index) => {
+          {/* Module Selector Tabs */}
+          <div className="flex flex-row lg:flex-col gap-3 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0">
+            {categories.map((cat, idx) => {
               const isActive = active === cat.id;
               const Icon = cat.icon;
               return (
                 <button
                   key={cat.id}
                   onClick={() => setActive(cat.id)}
-                  className={`flex-shrink-0 flex flex-row lg:flex-col items-center lg:items-start text-left p-4 sm:p-6 rounded-xl border transition-all duration-300 ${
-                    isActive 
-                      ? 'bg-background border-border shadow-sm shadow-black/5' 
-                      : 'bg-transparent border-transparent hover:bg-muted'
+                  className={`flex-shrink-0 flex items-center justify-between gap-4 p-4 sm:p-5 rounded-xl border transition-all duration-300 cursor-pointer text-left ${
+                    isActive
+                      ? 'bg-cyan-400/10 border-cyan-400/60 shadow-[0_0_24px_rgba(0,255,255,0.18)]'
+                      : 'bg-[#111118]/70 border-white/10 hover:border-cyan-400/35'
                   }`}
                 >
-                  <div className="flex items-center gap-3 sm:gap-4 w-full">
-                    <Icon className={`text-xl sm:text-2xl ${isActive ? 'text-accent' : 'text-muted-foreground'}`} />
-                    <span className={`font-semibold text-sm sm:text-base whitespace-nowrap lg:whitespace-normal ${isActive ? 'text-foreground' : 'text-muted-foreground'}`}>
-                      {cat.title}
-                    </span>
-                    {isActive && (
-                      <motion.div layoutId="activeTab" className="ml-2 lg:ml-auto w-1.5 h-1.5 rounded-full bg-accent flex-shrink-0" />
-                    )}
+                  <div className="flex items-center gap-3.5">
+                    <div
+                      className={`w-10 h-10 rounded-lg flex items-center justify-center text-xl border ${
+                        isActive
+                          ? 'bg-cyan-400 text-black border-cyan-300 shadow-[0_0_12px_#00FFFF]'
+                          : 'bg-[#0a0a0f] text-cyan-400/70 border-cyan-400/20'
+                      }`}
+                    >
+                      <Icon />
+                    </div>
+                    <div>
+                      <div className="font-mono text-[10px] text-fuchsia-400/80 tracking-widest">
+                        NODE_0{idx + 1}
+                      </div>
+                      <div
+                        className={`font-cyber font-bold text-sm sm:text-base whitespace-nowrap ${
+                          isActive ? 'text-cyan-200' : 'text-[#8c8cb8]'
+                        }`}
+                      >
+                        {cat.title}
+                      </div>
+                    </div>
                   </div>
+                  {isActive && (
+                    <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping flex-shrink-0" />
+                  )}
                 </button>
               );
             })}
           </div>
 
-          {/* Content */}
-          <div className="bg-background border border-border rounded-xl p-6 sm:p-8 md:p-12 shadow-sm shadow-black/5">
+          {/* Active Circuit Module Panel */}
+          <GlassCard className="p-6 sm:p-8 md:p-10 rounded-xl" scanline hover={false}>
             <AnimatePresence mode="wait">
               {categories.map((cat) => {
                 if (cat.id !== active) return null;
                 return (
                   <motion.div
                     key={cat.id}
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.3 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={{ duration: 0.25 }}
                     className="h-full flex flex-col"
                   >
-                    <div className="mb-8 pb-4 border-b border-border flex justify-between items-end">
-                      <h3 className="text-2xl font-bold">{cat.title}</h3>
-                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded bg-muted border border-border text-foreground uppercase">MODULE_READY</span>
+                    <div className="mb-8 pb-4 border-b border-cyan-400/20 flex flex-wrap justify-between items-center gap-3">
+                      <h3 className="font-cyber text-xl sm:text-2xl font-bold text-cyan-200">
+                        {cat.title}
+                      </h3>
+                      <span className="font-mono text-xs px-3 py-1 rounded bg-[#39FF14]/10 border border-[#39FF14]/40 text-[#39FF14] uppercase tracking-wider">
+                        MODULE_ONLINE
+                      </span>
                     </div>
-                    
-                    <ul className="space-y-4 flex-grow">
-                      {cat.skills.map((skill, index) => (
-                        <li key={skill} className="flex items-center gap-4 group">
-                          <span className="text-xs font-semibold text-muted-foreground w-6 text-right group-hover:text-foreground transition-colors">
-                            0{index + 1}
-                          </span>
-                          <span className="w-px h-4 bg-border group-hover:bg-accent transition-colors" />
-                          <span className="font-medium text-base sm:text-lg text-muted-foreground group-hover:text-foreground transition-colors transform group-hover:translate-x-2 transition-transform duration-300">
-                            {skill}
-                          </span>
-                        </li>
-                      ))}
+
+                    <ul className="space-y-5 flex-grow">
+                      {cat.skills.map((skill, index) => {
+                        const pct = powerLevels[skill] || 88;
+                        return (
+                          <li key={skill} className="group space-y-2">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                <span className="font-mono text-xs text-cyan-400/60 group-hover:text-cyan-300">
+                                  0{index + 1}
+                                </span>
+                                <span className="w-px h-4 bg-cyan-400/30" />
+                                <span className="font-medium text-base sm:text-lg text-foreground group-hover:text-cyan-300 transition-colors">
+                                  {skill}
+                                </span>
+                              </div>
+                              <span className="font-mono text-xs text-cyan-400">{pct}%</span>
+                            </div>
+                            <div className="h-1.5 w-full bg-[#0a0a0f] rounded-full overflow-hidden border border-cyan-400/15">
+                              <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: `${pct}%` }}
+                                transition={{ duration: 0.6, delay: index * 0.06 }}
+                                className="h-full bg-gradient-to-r from-cyan-400 via-cyan-300 to-fuchsia-500"
+                              />
+                            </div>
+                          </li>
+                        );
+                      })}
                     </ul>
-                    
-                    <div className="mt-8 sm:mt-12 bg-muted rounded p-4 border border-border">
-                      <SystemTag label="ANALYSIS" value="Focus on deep OS-level integration and robust backend systems." />
+
+                    <div className="mt-8 pt-4 border-t border-cyan-400/15">
+                      <SystemTag label="DIAGNOSTIC" value="Deep OS integration & resilient backend systems" />
                     </div>
                   </motion.div>
                 );
               })}
             </AnimatePresence>
-          </div>
+          </GlassCard>
         </div>
       </div>
     </section>
