@@ -5,20 +5,26 @@
 @layer base {
   :root,
   .dark {
-    --background: #0a0a0f;
-    --foreground: #e0e0ff;
-    --border: #1e1e30;
-    --muted: #111118;
-    --muted-foreground: #6b6b8d;
-    --surface: #161622;
-    --primary: #00ffff;
-    --primary-foreground: #050508;
-    --accent: #00ffff;
-    --accent-hover: #33ffff;
-    --neon-cyan: #00ffff;
-    --neon-magenta: #ff00ff;
-    --neon-green: #39ff14;
-    --neon-gold: #ffd700;
+    --background: #0D0A09;
+    --foreground: #F5EFE6;
+    --border: #2F2421;
+    --muted: #161110;
+    --muted-foreground: #B5A89E;
+    --surface: #211917;
+    --primary: #FF4B35;
+    --primary-foreground: #171110;
+    --accent: #FF4B35;
+    --accent-hover: #FF705E;
+    --vermilion: #FF4B35;
+    --vermilion-ember: #C93322;
+    --travertine: #EDE4D8;
+    --ink-dark: #171110;
+    --patina: #D9B68C;
+
+    /* Emil Design Engineering custom easing curves */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   html {
@@ -28,299 +34,79 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased overflow-x-hidden min-h-screen relative;
-    background-color: #0a0a0f;
-    color: #e0e0ff;
-  }
-
-  /* Subtle permanent CRT scanline overlay */
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 900;
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.12) 0px,
-      rgba(0, 0, 0, 0.12) 1px,
-      transparent 1px,
-      transparent 4px
-    );
-    opacity: 0.45;
+    background-color: var(--background);
+    color: var(--foreground);
+    caret-color: var(--vermilion);
   }
 
   ::selection {
-    background: #00ffff;
-    color: #050508;
+    background: #FF4B35;
+    color: #171110;
   }
-}
 
-/* Overdrive mode intensifies neon glow & chromatic vibe */
-html.cyber-overdrive body::after {
-  opacity: 0.65;
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(0, 255, 255, 0.05) 0px,
-    rgba(0, 0, 0, 0.18) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-}
-
-@keyframes glitch {
-  0% {
-    clip-path: inset(40% 0 61% 0);
-    transform: translate(-2px, 1px);
-  }
-  20% {
-    clip-path: inset(92% 0 1% 0);
-    transform: translate(2px, -1px);
-  }
-  40% {
-    clip-path: inset(43% 0 1% 0);
-    transform: translate(-1px, 2px);
-  }
-  60% {
-    clip-path: inset(25% 0 58% 0);
-    transform: translate(2px, 1px);
-  }
-  80% {
-    clip-path: inset(54% 0 7% 0);
-    transform: translate(-2px, -1px);
-  }
-  100% {
-    clip-path: inset(58% 0 43% 0);
-    transform: translate(0);
-  }
-}
-
-@keyframes scanline {
-  0% {
-    transform: translateY(-100%);
-  }
-  100% {
-    transform: translateY(100vh);
-  }
-}
-
-@keyframes neon-pulse {
-  0%, 100% {
-    box-shadow: 0 0 8px rgba(0, 255, 255, 0.35), 0 0 20px rgba(0, 255, 255, 0.15);
-  }
-  50% {
-    box-shadow: 0 0 16px rgba(0, 255, 255, 0.65), 0 0 36px rgba(0, 255, 255, 0.3);
-  }
-}
-
-@keyframes flicker {
-  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
-    opacity: 1;
-  }
-  20%, 24%, 55% {
-    opacity: 0.45;
-  }
-}
-
-@keyframes typing {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-}
-
-@keyframes rain-drop {
-  0% {
-    transform: translateY(-100%);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(100vh);
-    opacity: 0;
-  }
-}
-
-@keyframes border-flow {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-@keyframes marquee {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
+  :focus-visible {
+    outline: 2px solid #FF4B35;
+    outline-offset: 3px;
   }
 }
 
 @layer utilities {
-  .neon-glow {
-    text-shadow:
-      0 0 6px rgba(0, 255, 255, 0.75),
-      0 0 16px rgba(0, 255, 255, 0.45),
-      0 0 32px rgba(0, 255, 255, 0.25);
+  .organic-membrane {
+    border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
   }
 
-  .neon-glow-magenta {
-    text-shadow:
-      0 0 6px rgba(255, 0, 255, 0.75),
-      0 0 16px rgba(255, 0, 255, 0.45),
-      0 0 32px rgba(255, 0, 255, 0.25);
+  .arch-rule {
+    border-color: rgba(255, 75, 53, 0.24);
   }
 
-  .glass-panel {
-    background: rgba(12, 12, 20, 0.85);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(0, 255, 255, 0.18);
+  .stone-surface {
+    background-color: #161110;
+    border: 1px solid #2F2421;
   }
 
-  @supports not (backdrop-filter: blur(1px)) {
-    .glass-panel {
-      background: rgba(12, 12, 20, 0.96);
-    }
+  .travertine-surface {
+    background-color: #EDE4D8;
+    color: #171110;
   }
 
-  .scanline-overlay {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.22) 0px,
-      rgba(0, 0, 0, 0.22) 2px,
-      transparent 2px,
-      transparent 6px
-    );
-    opacity: 0.35;
+  .vermilion-chamber {
+    background-color: #FF4B35;
+    color: #171110;
   }
 
-  .cyber-border {
-    border: 1px solid transparent;
-    border-image: linear-gradient(90deg, #00ffff, #ff00ff, #00ffff) 1;
+  .link-underline {
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 75, 53, 0.45);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 180ms var(--ease-out), color 180ms var(--ease-out);
   }
 
-  .cyber-clip {
-    clip-path: polygon(
-      0 12px,
-      12px 0,
-      calc(100% - 12px) 0,
-      100% 12px,
-      100% calc(100% - 12px),
-      calc(100% - 12px) 100%,
-      12px 100%,
-      0 calc(100% - 12px)
-    );
-  }
-
-  .cyber-clip-sm {
-    clip-path: polygon(
-      0 8px,
-      8px 0,
-      100% 0,
-      100% calc(100% - 8px),
-      calc(100% - 8px) 100%,
-      0 100%
-    );
-  }
-
-  .glitch-text {
-    position: relative;
-    display: inline-block;
-  }
-
-  .glitch-text::before,
-  .glitch-text::after {
-    content: attr(data-text);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-  }
-
-  .glitch-text::before {
-    left: 2px;
-    text-shadow: -2px 0 #ff00ff;
-    clip-path: inset(40% 0 61% 0);
-    animation: glitch 3.2s infinite linear alternate-reverse;
-  }
-
-  .glitch-text::after {
-    left: -2px;
-    text-shadow: 2px 0 #00ffff;
-    clip-path: inset(15% 0 70% 0);
-    animation: glitch 2.6s infinite linear alternate;
-  }
-
-  .bg-dot-matrix {
-    background-size: 24px 24px;
-    background-image: radial-gradient(circle, rgba(0, 255, 255, 0.16) 1px, transparent 1px);
-  }
-
-  .bg-grid-pattern {
-    background-size: 48px 48px;
-    background-image:
-      linear-gradient(to right, rgba(0, 255, 255, 0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(0, 255, 255, 0.06) 1px, transparent 1px);
+  .link-underline:hover {
+    text-decoration-color: #FF4B35;
   }
 }
 
-/* Custom Cyberpunk Scrollbar */
+/* Custom Architectural Scrollbar */
 ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0a0a0f;
+  background: #0D0A09;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #00ffff;
-  border-radius: 2px;
-  box-shadow: 0 0 8px rgba(0, 255, 255, 0.8);
+  background: #4A241E;
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #ff00ff;
-  box-shadow: 0 0 10px rgba(255, 0, 255, 0.8);
-}
-
-/* Infinite Marquee Animation */
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marquee 45s linear infinite;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
+  background: #FF4B35;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
   }
 }

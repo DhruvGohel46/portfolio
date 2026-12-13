@@ -12,10 +12,21 @@ import {
 export const projects = [
   {
     id: 'project-shrink',
+    specimenCode: 'SP-01',
     title: 'Project Shrink',
     category: 'OS SECURITY',
+    filterGroup: 'security',
     desc: 'Deep research into silent privilege escalation and persistence mechanisms on Windows 10/11 environments. Educational research only.',
+    architectureThesis:
+      'Investigates low-noise kernel and user-mode privilege boundaries on modern Windows builds, tracing process token behavior, persistence vectors, and defensive detection surfaces.',
+    highlights: [
+      'Low-level Windows 10 and Windows 11 environment testing',
+      'Disassembly and dynamic debugging workflow with x64dbg',
+      'Native C++, PowerShell, and assembly instrumentation',
+      'Documented PoC video walkthroughs for defensive study'
+    ],
     tech: ['C++', 'PowerShell', 'x64dbg', 'ASM'],
+    relatedSkills: ['OS Security', 'Kernel Exploitation', 'Binary Analysis', 'PowerShell', 'GDB / OllyDbg'],
     image: '/projects/Shrink.png',
     link: '#',
     github: 'https://github.com/DhruvGohel46/Shrink',
@@ -24,30 +35,62 @@ export const projects = [
   },
   {
     id: 'sardet',
+    specimenCode: 'SP-02',
     title: 'SARDET',
     category: 'AI / COMPUTER VISION',
+    filterGroup: 'ai',
     desc: 'End-to-end satellite intelligence pipeline for ship and aircraft detection, fine-grained classification, and cross-date geospatial tracking. 4 production deep learning models (YOLO11-OBB detectors + ConvNeXt classifiers) in a 13-stage pipeline from STAC search to tracked output. 93.05% mAP@50 optical, 79.28% SAR, 98.73% aircraft accuracy.',
+    architectureThesis:
+      'Unifies multi-modal optical and Synthetic Aperture Radar imagery into a deterministic 13-stage geospatial pipeline from STAC catalog ingestion to oriented bounding box detection and cross-date vessel tracking.',
+    highlights: [
+      '93.05% mAP@50 on optical maritime and aerial imagery',
+      '79.28% detection accuracy on high-noise SAR radar scans',
+      '98.73% fine-grained aircraft classification via ConvNeXt',
+      '4 coordinated production models served through FastAPI & GeoPandas'
+    ],
     tech: ['PyTorch', 'YOLO11-OBB', 'ConvNeXt', 'FastAPI', 'Rasterio', 'GeoPandas'],
+    relatedSkills: ['Python / Django', 'API Architecture'],
     image: '/projects/SARDET.png',
     link: '#',
     github: 'https://github.com/DhruvGohel46/SARDET'
   },
   {
     id: 'infoos-pos',
+    specimenCode: 'SP-03',
     title: 'InfoOS POS',
     category: 'SYS ARCHITECTURE',
+    filterGroup: 'systems',
     desc: 'Zero-latency, 100% offline-first POS and retail operations suite. Live order drag-to-merge/settlement, real-time analytics, staff payroll, and an autonomous multi-agent AI system (7 domain agents, state-graph orchestration, human-in-the-loop approval) with 0-token fast-path routing and full audit trail.',
+    architectureThesis:
+      'Combines an offline-resilient Electron + SQLite execution core with a 7-agent state-graph orchestrator that routes deterministic retail tasks through zero-token fast paths while reserving LLM reasoning for ambiguous workflows.',
+    highlights: [
+      '100% offline-first architecture with SQLite local persistence',
+      '7 specialized domain agents coordinated via state-graph orchestration',
+      '0-token fast-path routing for deterministic POS operations',
+      'Human-in-the-loop approval gates and full audit logging'
+    ],
     tech: ['React', 'Electron', 'Flask', 'SQLite', 'AgentGraph', 'Multi-LLM', 'ONNX'],
+    relatedSkills: ['React / Next.js', 'Python / Django', 'API Architecture', 'OS Security'],
     image: '/projects/InfoOS.png',
     link: '#',
     github: 'https://github.com/DhruvGohel46/infoOS'
   },
   {
     id: 'railqr-logistics',
+    specimenCode: 'SP-04',
     title: 'RailQR Logistics',
     category: 'AI / EMBEDDED',
+    filterGroup: 'ai',
     desc: 'Smart India Hackathon project for railway asset tracking utilizing local Ollama AI for fault data normalization and structuring.',
+    architectureThesis:
+      'Transforms noisy field-scanned railway QR inspection telemetry into structured, queryable maintenance records completely offline via local Ollama inference.',
+    highlights: [
+      'Offline-ready local Ollama inference for trackside field reliability',
+      'Automated fault normalization and QR telemetry structuring',
+      'Built for Smart India Hackathon 2025 as GTU Representative'
+    ],
     tech: ['Python', 'Ollama', 'QR Metrics', 'React'],
+    relatedSkills: ['Python / Django', 'React / Next.js', 'API Architecture'],
     image: '/projects/RailQR.png',
     link: '#',
     github: '#',
@@ -55,10 +98,20 @@ export const projects = [
   },
   {
     id: 'wofo-assistant',
+    specimenCode: 'SP-05',
     title: 'WOFO Enterprise Assistant',
     category: 'AI / RAG',
+    filterGroup: 'ai',
     desc: 'Axios Hackathon project. A powerful offline-capable RAG-based enterprise knowledge assistant designed to securely query internal documentation using Gemini and Qdrant DB.',
+    architectureThesis:
+      'Bridges private internal knowledge bases and grounded retrieval via Qdrant vector indexing so engineering teams query sensitive documentation without hallucination.',
+    highlights: [
+      'Hybrid retrieval grounded in Qdrant vector database collections',
+      'Context-aware query orchestration powered by Gemini 3 Flash',
+      'Authenticated React + Node.js enterprise interface'
+    ],
     tech: ['Gemini 3 Flash', 'Qdrant DB', 'React', 'Node.js'],
+    relatedSkills: ['React / Next.js', 'Node.js', 'API Architecture'],
     image: '/projects/wofo.png',
     link: 'https://dune-perfume-42d.notion.site/WOFO-RAG-Based-Enterprise-Knowledge-Assistant-2d95191e15438004b3c2c9bd8ca441f2?source=copy_link',
     github: 'https://github.com/varun-ai69/Axios-hackathon',
@@ -66,10 +119,20 @@ export const projects = [
   },
   {
     id: 'coso-platform',
+    specimenCode: 'SP-06',
     title: 'COSO Platform',
     category: 'FULLSTACK ENG',
+    filterGroup: 'systems',
     desc: 'Campus wide social infrastructure with Role-Based Access Control and multi-layered data encryption mechanisms natively.',
+    architectureThesis:
+      'Constructs a multi-role campus communications backbone in Django REST Framework & PostgreSQL with layered data encryption and granular permission boundaries.',
+    highlights: [
+      'Role-Based Access Control across student organizations and admins',
+      'Native multi-layered data encryption mechanisms',
+      'PostgreSQL relational schema backed by Django REST Framework'
+    ],
     tech: ['Django', 'PostgreSQL', 'Tailwind', 'DRF'],
+    relatedSkills: ['Python / Django', 'PostgreSQL', 'API Architecture', 'Penetration Testing'],
     image: '/projects/COSO.png',
     link: '#',
     github: '#'

@@ -1,96 +1,75 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
 
 export default function CustomCursor() {
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [isPointer, setIsPointer] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [isInteractive, setIsInteractive] = useState(false);
+
+  const mouseX = useMotionValue(-100);
+  const mouseY = useMotionValue(-100);
+
+  const ringX = useSpring(mouseX, { stiffness: 360, damping: 28, mass: 0.4 });
+  const ringY = useSpring(mouseY, { stiffness: 360, damping: 28, mass: 0.4 });
 
   useEffect(() => {
-    // Only show on desktop
-    const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-    if (isTouchDevice) return;
+    const finePointer =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const handleMouseMove = (e) => {
-      setPosition({ x: e.clientX, y: e.clientY });
-      setIsVisible(true);
+    if (!finePointer || reducedMotion) return;
+
+    const handleMove = (e) => {
+      mouseX.set(e.clientX);
+      mouseY.set(e.clientY);
+      setVisible((prev) => (prev ? prev : true));
       const target = e.target;
-      setIsPointer(window.getComputedStyle(target).cursor === 'pointer');
+      const interactive = Boolean(
+        target?.closest?.('a, button, [role="button"], input, textarea, [data-sculpture="true"]')
+      );
+      setIsInteractive(interactive);
     };
 
-    const handleMouseLeave = () => setIsVisible(false);
-    const handleMouseEnter = () => setIsVisible(true);
+    const handleLeave = () => setVisible(false);
+    const handleEnter = () => setVisible(true);
 
-    window.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseleave', handleMouseLeave);
-    document.addEventListener('mouseenter', handleMouseEnter);
+    window.addEventListener('pointermove', handleMove, { passive: true });
+    document.addEventListener('mouseleave', handleLeave);
+    document.addEventListener('mouseenter', handleEnter);
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseleave', handleMouseLeave);
-      document.removeEventListener('mouseenter', handleMouseEnter);
+      window.removeEventListener('pointermove', handleMove);
+      document.removeEventListener('mouseleave', handleLeave);
+      document.removeEventListener('mouseenter', handleEnter);
     };
-  }, []);
+  }, [mouseX, mouseY]);
 
-  if (!isVisible) return null;
+  if (!visible) return null;
 
   return (
-    <>
-      {/* Outer ring — cyan glow */}
+    <div className="pointer-events-none fixed inset-0 z-[950]" aria-hidden="true">
       <motion.div
-        className="fixed top-0 left-0 w-10 h-10 rounded-full pointer-events-none z-[999] mix-blend-screen"
+        style={{ x: ringX, y: ringY }}
         animate={{
-          x: position.x - 20,
-          y: position.y - 20,
-          scale: isPointer ? 1.8 : 1,
-          borderColor: isPointer ? 'rgba(255,0,255,0.6)' : 'rgba(0,255,255,0.4)',
-          boxShadow: isPointer
-            ? '0 0 15px rgba(255,0,255,0.3), inset 0 0 15px rgba(255,0,255,0.1)'
-            : '0 0 10px rgba(0,255,255,0.2), inset 0 0 10px rgba(0,255,255,0.05)',
+          scale: isInteractive ? 1.65 : 1,
+          borderColor: isInteractive ? 'rgba(255, 75, 53, 0.9)' : 'rgba(245, 239, 230, 0.35)',
         }}
-        transition={{ type: 'spring', stiffness: 300, damping: 20, mass: 0.3 }}
-        style={{ border: '1px solid rgba(0,255,255,0.4)' }}
+        transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+        className="fixed top-0 left-0 -ml-4 -mt-4 w-8 h-8 rounded-full border will-change-transform"
       />
-
-      {/* Inner dot — bright core */}
       <motion.div
-        className="fixed top-0 left-0 w-1.5 h-1.5 rounded-full pointer-events-none z-[999]"
+        style={{ x: mouseX, y: mouseY }}
         animate={{
-          x: position.x - 3,
-          y: position.y - 3,
-          backgroundColor: isPointer ? '#FF00FF' : '#00FFFF',
-          boxShadow: isPointer
-            ? '0 0 8px #FF00FF, 0 0 16px #FF00FF'
-            : '0 0 6px #00FFFF, 0 0 12px #00FFFF',
+          scale: isInteractive ? 1.4 : 1,
+          backgroundColor: isInteractive ? '#FF4B35' : '#F5EFE6',
         }}
-        transition={{ type: 'spring', stiffness: 500, damping: 25, mass: 0.2 }}
+        transition={{ duration: 0.12 }}
+        className="fixed top-0 left-0 -ml-1 -mt-1 w-2 h-2 rounded-full"
       />
-
-      {/* Crosshair lines */}
-      <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[998]"
-        animate={{
-          x: position.x,
-          y: position.y - 15,
-          opacity: isPointer ? 0 : 0.3,
-        }}
-        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-      >
-        <div className="w-px h-3 bg-cyan-400" />
-      </motion.div>
-      <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[998]"
-        animate={{
-          x: position.x,
-          y: position.y + 3,
-          opacity: isPointer ? 0 : 0.3,
-        }}
-        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-      >
-        <div className="w-px h-3 bg-cyan-400" />
-      </motion.div>
-    </>
+    </div>
   );
 }

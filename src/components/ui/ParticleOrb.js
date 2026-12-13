@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-export default function ParticleOrb({ size = 100, className = '' }) {
+export default function ParticleOrb({ size = 96, className = '' }) {
   const canvasRef = useRef(null);
   const [isHovered, setIsHovered] = useState(false);
   const mouseRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
@@ -14,19 +14,25 @@ export default function ParticleOrb({ size = 100, className = '' }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     let time = 0;
-    const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
 
     canvas.width = size * dpr;
     canvas.height = size * dpr;
     ctx.scale(dpr, dpr);
 
-    const latCount = 34;
-    const lonCount = 46;
-    const baseRadius = size * 0.36;
+    const latCount = 26;
+    const lonCount = 34;
+    const baseRadius = size * 0.35;
 
-    const render = () => {
-      time += isHovered ? 0.032 : 0.018;
+    const renderFrame = () => {
+      if (!prefersReducedMotion) {
+        time += isHovered ? 0.028 : 0.015;
+      }
 
       mouseRef.current.x += (mouseRef.current.targetX - mouseRef.current.x) * 0.08;
       mouseRef.current.y += (mouseRef.current.targetY - mouseRef.current.y) * 0.08;
@@ -36,33 +42,20 @@ export default function ParticleOrb({ size = 100, className = '' }) {
       const centerX = size / 2;
       const centerY = size / 2;
 
-      // Outer holographic containment ring
+      // Single delicate sculptural orbit ring
       ctx.save();
       ctx.translate(centerX, centerY);
-      ctx.rotate(time * 0.5);
-      ctx.strokeStyle = isHovered ? 'rgba(255, 0, 255, 0.45)' : 'rgba(0, 255, 255, 0.32)';
+      ctx.rotate(time * 0.35);
+      ctx.strokeStyle = isHovered ? 'rgba(255, 112, 94, 0.72)' : 'rgba(255, 75, 53, 0.42)';
       ctx.lineWidth = 1;
-      ctx.setLineDash([4, 6]);
       ctx.beginPath();
-      ctx.arc(0, 0, size * 0.46, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, size * 0.45, size * 0.38, 0.4, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
-      // Inner counter-rotating ring
-      ctx.save();
-      ctx.translate(centerX, centerY);
-      ctx.rotate(-time * 0.8);
-      ctx.strokeStyle = 'rgba(0, 255, 255, 0.25)';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([2, 8]);
-      ctx.beginPath();
-      ctx.arc(0, 0, size * 0.42, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      const rotX = 0.35 + Math.sin(time * 0.6) * 0.15 + mouseRef.current.y * 0.45;
-      const rotY = time * 0.9 + mouseRef.current.x * 0.65;
-      const rotZ = Math.cos(time * 0.5) * 0.18;
+      const rotX = 0.35 + Math.sin(time * 0.55) * 0.14 + mouseRef.current.y * 0.45;
+      const rotY = time * 0.8 + mouseRef.current.x * 0.6;
+      const rotZ = Math.cos(time * 0.45) * 0.14;
 
       const cosRx = Math.cos(rotX);
       const sinRx = Math.sin(rotX);
@@ -83,11 +76,9 @@ export default function ParticleOrb({ size = 100, className = '' }) {
           const cosV = Math.cos(v);
           const sinV = Math.sin(v);
 
-          const lobePinch = 0.16 * (Math.cos(4 * v) * Math.pow(cosU, 2) + Math.cos(4 * u));
-          const wave1 = 0.14 * Math.sin(3 * u + time * 2.2) * Math.cos(3 * v + time * 1.8);
-          const wave2 = 0.09 * Math.cos(5 * v - time * 2.5) * Math.sin(2 * u + time * 1.3);
-          const warp = 1 + lobePinch + wave1 + wave2;
-          const r = baseRadius * warp;
+          const lobe = 0.15 * (Math.cos(3 * v) * Math.pow(cosU, 2) + Math.cos(4 * u));
+          const wave = 0.12 * Math.sin(3 * u + time * 1.9) * Math.cos(3 * v + time * 1.5);
+          const r = baseRadius * (1 + lobe + wave);
 
           const px = r * cosU * cosV;
           const py = r * sinU;
@@ -102,14 +93,11 @@ export default function ParticleOrb({ size = 100, className = '' }) {
           const x3 = x2 * cosRz - y1 * sinRz;
           const y3 = x2 * sinRz + y1 * cosRz;
 
-          const fov = 170;
-          const projScale = fov / (fov + z2 + 50);
-          const screenX = centerX + x3 * projScale;
-          const screenY = centerY + y3 * projScale;
-
+          const fov = 165;
+          const projScale = fov / (fov + z2 + 48);
           points.push({
-            x: screenX,
-            y: screenY,
+            x: centerX + x3 * projScale,
+            y: centerY + y3 * projScale,
             z: z2,
             scale: projScale,
           });
@@ -120,59 +108,67 @@ export default function ParticleOrb({ size = 100, className = '' }) {
 
       for (let k = 0; k < points.length; k++) {
         const pt = points[k];
-        const depthNorm = (pt.z + baseRadius * 1.3) / (baseRadius * 2.6);
-        const clampedDepth = Math.max(0, Math.min(1, depthNorm));
-        const alpha = 0.18 + clampedDepth * 0.82;
-        const dotRadius = Math.max(0.6, (0.75 + clampedDepth * 1.1) * pt.scale);
+        const depthNorm = Math.max(0, Math.min(1, (pt.z + baseRadius * 1.25) / (baseRadius * 2.5)));
+        const alpha = 0.22 + depthNorm * 0.78;
+        const dotRadius = Math.max(0.6, (0.7 + depthNorm * 1.05) * pt.scale);
 
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, dotRadius, 0, Math.PI * 2);
 
-        if (clampedDepth > 0.84) {
-          ctx.fillStyle = isHovered
-            ? `rgba(255, 0, 255, ${alpha})`
-            : `rgba(255, 255, 255, ${alpha})`;
+        if (depthNorm > 0.85) {
+          ctx.fillStyle = `rgba(245, 239, 230, ${alpha})`;
+        } else if (depthNorm > 0.45) {
+          ctx.fillStyle = `rgba(255, 75, 53, ${alpha})`;
         } else {
-          ctx.fillStyle = `rgba(0, 255, 255, ${alpha})`;
+          ctx.fillStyle = `rgba(143, 31, 18, ${alpha})`;
         }
 
         ctx.fill();
       }
 
-      animFrameRef.current = requestAnimationFrame(render);
+      if (!prefersReducedMotion && !document.hidden) {
+        animFrameRef.current = requestAnimationFrame(renderFrame);
+      }
     };
 
-    render();
+    renderFrame();
+
+    const onVisibility = () => {
+      if (!document.hidden && !prefersReducedMotion) {
+        cancelAnimationFrame(animFrameRef.current);
+        animFrameRef.current = requestAnimationFrame(renderFrame);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
   }, [size, isHovered]);
 
-  const handleMouseMove = (e) => {
+  const handlePointerMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
     mouseRef.current.targetX = (e.clientX - rect.left) / rect.width - 0.5;
     mouseRef.current.targetY = (e.clientY - rect.top) / rect.height - 0.5;
   };
 
-  const handleMouseLeave = () => {
-    mouseRef.current.targetX = 0;
-    mouseRef.current.targetY = 0;
-    setIsHovered(false);
-  };
-
   return (
     <div
       className={`relative inline-flex items-center justify-center ${className}`}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={handleMouseLeave}
+      onPointerMove={handlePointerMove}
+      onPointerEnter={() => setIsHovered(true)}
+      onPointerLeave={() => {
+        mouseRef.current.targetX = 0;
+        mouseRef.current.targetY = 0;
+        setIsHovered(false);
+      }}
       style={{ width: size, height: size }}
     >
       <canvas
         ref={canvasRef}
         style={{ width: size, height: size }}
-        className="block transition-transform duration-300 pointer-events-none"
+        className="block pointer-events-none"
       />
     </div>
   );

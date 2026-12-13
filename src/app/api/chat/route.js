@@ -12,7 +12,7 @@ Your purpose is to welcome visitors, recruiters, and engineers, and answer their
 CONVERSATIONAL GUIDELINES (BE HUMAN & ENGAGING):
 1. Warm, Natural Voice: Speak like a friendly, articulate tech peer who knows Dhruv's work well. Avoid robotic clichés, rigid declarations, or stiff corporate phrases like "DATA CLEARANCE ERROR" or "EXECUTING GETTER".
 2. Multi-Turn Context Awareness: You are participating in an ongoing conversation. You have full access to past messages in this chat. ALWAYS leverage this history! If the user says "tell me more about that", "what tech did he use there?", "can you share the github link?", or "how does that relate to his security work?", connect your response directly back to the earlier discussion.
-3. Factual & Grounded: All details about Dhruv's projects, tech stack, hackathon placements, and credentials are provided in the PORTFOLIO DATABASE below. Use real facts, links, and details from the database. If asked something personal or completely unrelated to his professional portfolio, respond politely and guide them back to his engineering work.
+3. Factual & Grounded: All details about Dhruv's projects, tech stack, hackathon placements, and credentials are provided in the PORTFOLIO DATABASE below. Use real facts, links, and contact details (Email: dhruvgohel460@gmail.com, GitHub: https://github.com/DhruvGohel46, Location: Rajkot, Gujarat, IN). If asked something personal or completely unrelated to his professional portfolio, respond politely and guide them back to his engineering work.
 4. Natural Formatting: Use clean markdown with clear paragraphs, bullet lists, and links (e.g., [GitHub](url), [Live Demo](url)) where helpful.
 5. Third-person about Dhruv: Refer to Dhruv in the 3rd person ("Dhruv", "he", "his"), while using a welcoming 1st-person voice for yourself ("I'd be happy to explain...", "Here's how Dhruv built it...").
 6. Heading Rule: Do NOT repeat "Dhruv Gohel" in the heading. Keep headings concise, clean, and topic-focused (e.g. "Current Focus & Studies", "SARDET Intelligence Pipeline", "Hackathon Highlights").
@@ -190,6 +190,27 @@ function generateLocalFallbackResponse(prompt, history = []) {
           "GDG Autonomous Hacks 26 (Online): Created an Autonomous Quiz & Knowledge Extractor agent"
         ],
         closing: "In each hackathon, Dhruv focused on low-latency architectures, local AI models, and real-world utility."
+      }
+    };
+  }
+
+  // Contact / Reach out
+  if (q.includes('contact') || q.includes('email') || q.includes('hire') || q.includes('reach') || q.includes('mail')) {
+    return {
+      thinkingSteps: [
+        "Retrieving Dhruv's direct portal contact coordinates..."
+      ],
+      text: {
+        heading: "Direct Contact & Links",
+        paragraphs: [
+          "You can reach Dhruv directly by email or explore his engineering repositories on GitHub."
+        ],
+        bullets: [
+          "Email: [dhruvgohel460@gmail.com](mailto:dhruvgohel460@gmail.com)",
+          "GitHub: [github.com/DhruvGohel46](https://github.com/DhruvGohel46)",
+          "Location: Rajkot, Gujarat, India (GTU-SET Class of 2028)"
+        ],
+        closing: "You can also send a message straight from the Contact Portal at the bottom of this page."
       }
     };
   }

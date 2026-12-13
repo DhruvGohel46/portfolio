@@ -9,17 +9,18 @@ import {
   IoVideocamOutline,
   IoArrowForwardOutline,
 } from 'react-icons/io5';
-import SystemTag from '../ui/SystemTag';
+import { useBiosphere } from '../ui/BiosphereContext';
 
 export default function ExperienceSection({
   id,
-  tagLabel = 'TIMELINE',
-  tagValue,
   title,
+  accentWord,
+  subtitle,
   items,
-  muted = false,
+  theme = 'obsidian', // 'obsidian' | 'vermilion'
 }) {
-  const [expanded, setExpanded] = useState(null);
+  const [expanded, setExpanded] = useState(items[0]?.id || null);
+  const { selectExperienceIndex } = useBiosphere();
 
   useEffect(() => {
     const handleHighlight = (e) => {
@@ -35,181 +36,243 @@ export default function ExperienceSection({
     return () => window.removeEventListener('highlight-experience', handleHighlight);
   }, [items]);
 
+  const isVermilion = theme === 'vermilion';
+
   return (
     <section
       id={id}
-      className={`py-20 sm:py-32 px-4 sm:px-6 relative ${
-        muted ? 'bg-[#0d0d15]/60 border-y border-cyan-400/10' : ''
-      }`}
+      className="py-16 sm:py-24 px-4 sm:px-6 relative scroll-mt-20 pointer-events-none"
     >
-      <div className="max-w-7xl mx-auto">
-        <header className="mb-12 sm:mb-16">
-          <div className="mb-5">
-            <SystemTag label={tagLabel} value={tagValue} />
+      <div
+        className={`max-w-7xl mx-auto p-6 sm:p-10 lg:p-12 border shadow-[0_24px_60px_rgba(0,0,0,0.45)] pointer-events-auto backdrop-blur-md ${
+          isVermilion
+            ? 'bg-[#FF4B35]/95 text-[#171110] border-[#FF705E]/70'
+            : 'bg-[#161110]/90 text-[#F5EFE6] border-[#2F2421]'
+        }`}
+      >
+        <header className="mb-10 sm:mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <div
+              className={`font-mono text-[11px] uppercase tracking-[0.22em] mb-3 flex items-center gap-2.5 ${
+                isVermilion ? 'text-[#171110]/85 font-semibold' : 'text-[#FF705E]'
+              }`}
+            >
+              <span
+                className={`w-4 h-[1px] ${isVermilion ? 'bg-[#171110]' : 'bg-[#FF4B35]'}`}
+                aria-hidden="true"
+              />
+              <span>05 · Outer Orbit — Journey</span>
+            </div>
+            <h2 className="font-display text-display-lg font-bold tracking-tight">
+              {title}{' '}
+              {accentWord && (
+                <span
+                  className={`italic font-normal ${
+                    isVermilion
+                      ? 'text-[#171110] underline decoration-[#171110]/40 underline-offset-8'
+                      : 'text-[#FF4B35]'
+                  }`}
+                >
+                  {accentWord}
+                </span>
+              )}
+            </h2>
           </div>
-          <h2 className="font-cyber text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-foreground">
-            {title}
-          </h2>
+          {subtitle && (
+            <p
+              className={`text-sm max-w-sm leading-relaxed ${
+                isVermilion ? 'text-[#171110]/85 font-medium' : 'text-[#B5A89E]'
+              }`}
+            >
+              {subtitle}
+            </p>
+          )}
         </header>
 
-        {/* Cyberpunk Conduit Timeline */}
-        <div className="relative pl-6 sm:pl-10 border-l border-cyan-400/30 space-y-5">
-          {items.map((exp, index) => {
+        {/* Architectural Ledger List */}
+        <div
+          className={`divide-y border-y ${
+            isVermilion
+              ? 'divide-[#171110]/20 border-[#171110]/25'
+              : 'divide-[#2F2421] border-[#2F2421]'
+          }`}
+        >
+          {items.map((exp, idx) => {
             const isExpanded = expanded === exp.id;
             const Icon = exp.icon;
 
             return (
-              <motion.div
-                id={exp.id}
-                key={exp.id}
-                initial={{ opacity: 0, x: -12 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.08 }}
-                className="relative scroll-mt-28"
-              >
-                {/* Glowing Timeline Node */}
-                <span
-                  className={`absolute -left-[31px] sm:-left-[47px] top-7 w-3.5 h-3.5 rounded-full border-2 transition-all ${
-                    isExpanded
-                      ? 'bg-fuchsia-400 border-fuchsia-200 shadow-[0_0_12px_#FF00FF] scale-125'
-                      : 'bg-[#0a0a0f] border-cyan-400 shadow-[0_0_8px_#00FFFF]'
+              <div id={exp.id} key={exp.id} className="scroll-mt-28">
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  onClick={() => {
+                    setExpanded(isExpanded ? null : exp.id);
+                    selectExperienceIndex(idx % 6);
+                  }}
+                  className={`w-full text-left py-6 px-3 sm:px-5 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors duration-150 cursor-pointer ${
+                    isVermilion
+                      ? isExpanded
+                        ? 'bg-[#171110] text-[#F5EFE6]'
+                        : 'hover:bg-[#171110]/10 text-[#171110]'
+                      : isExpanded
+                      ? 'bg-[#161110]'
+                      : 'hover:bg-[#161110]/60'
                   }`}
-                />
-
-                <div
-                  className={`glass-panel rounded-xl overflow-hidden cursor-pointer transition-all duration-300 ${
-                    isExpanded
-                      ? 'border-cyan-400/60 shadow-[0_0_30px_rgba(0,255,255,0.14)]'
-                      : 'border-cyan-400/20 hover:border-cyan-400/45'
-                  }`}
-                  onClick={() => setExpanded(isExpanded ? null : exp.id)}
                 >
-                  <div className="p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="flex items-start gap-4 sm:gap-5 flex-1 min-w-0">
-                      <div
-                        className={`text-xl sm:text-2xl p-3 sm:p-3.5 rounded-lg border transition-all flex-shrink-0 ${
-                          isExpanded
-                            ? 'bg-cyan-400 text-black border-cyan-300 shadow-[0_0_14px_#00FFFF]'
-                            : 'bg-[#0a0a0f] border-cyan-400/25 text-cyan-400'
-                        }`}
-                      >
-                        <Icon />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2.5 mb-2">
-                          <span className="font-mono text-[11px] font-bold tracking-widest uppercase text-cyan-300 bg-cyan-400/10 px-2.5 py-0.5 rounded border border-cyan-400/30">
-                            {exp.type}
-                          </span>
-                          <span className="font-mono text-xs text-fuchsia-300/80">{exp.period}</span>
-                        </div>
-                        <h3
-                          className={`font-cyber text-lg sm:text-xl font-bold mb-1 transition-colors ${
-                            isExpanded ? 'text-cyan-300' : 'text-foreground'
-                          }`}
-                        >
-                          {exp.title}
-                        </h3>
-                        <p className="text-xs sm:text-sm font-mono text-[#9c9cc8]">{exp.role}</p>
-                      </div>
+                  <div className="flex items-start sm:items-center gap-4 sm:gap-5 flex-1 min-w-0">
+                    <div
+                      className={`w-11 h-11 flex items-center justify-center text-xl flex-shrink-0 border ${
+                        isVermilion
+                          ? isExpanded
+                            ? 'bg-[#FF4B35] text-[#171110] border-[#FF4B35]'
+                            : 'bg-[#171110] text-[#FF4B35] border-[#171110]'
+                          : isExpanded
+                          ? 'bg-[#FF4B35] text-[#171110] border-[#FF4B35]'
+                          : 'bg-[#161110] text-[#FF705E] border-[#2F2421]'
+                      }`}
+                    >
+                      <Icon aria-hidden="true" />
                     </div>
 
-                    <IoChevronDownOutline
-                      className={`text-xl text-cyan-400 transition-transform duration-300 self-end md:self-center ${
-                        isExpanded ? 'rotate-180 text-fuchsia-400' : ''
-                      }`}
-                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-3 mb-1">
+                        <span
+                          className={`font-mono text-[11px] uppercase tracking-wider tabular-nums ${
+                            isVermilion && !isExpanded ? 'text-[#171110]/80 font-semibold' : 'text-[#FF705E]'
+                          }`}
+                        >
+                          {exp.period}
+                        </span>
+                        <span
+                          className={`font-mono text-[11px] uppercase ${
+                            isVermilion && !isExpanded ? 'text-[#171110]/70' : 'text-[#B5A89E]'
+                          }`}
+                        >
+                          {exp.type}
+                        </span>
+                      </div>
+                      <h3 className="font-arch text-lg sm:text-2xl font-bold tracking-tight">
+                        {exp.title}
+                      </h3>
+                      <p
+                        className={`text-sm font-sans mt-0.5 ${
+                          isVermilion && !isExpanded ? 'text-[#171110]/85 font-medium' : 'text-[#B5A89E]'
+                        }`}
+                      >
+                        {exp.role}
+                      </p>
+                    </div>
                   </div>
 
-                  <AnimatePresence>
-                    {isExpanded && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        className="overflow-hidden"
-                      >
-                        <div
-                          className="px-5 pb-6 sm:px-7 sm:pb-7 border-t border-cyan-400/20 pt-5 cursor-default"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <p className="text-[#b0b0dc] leading-relaxed md:w-3/4 mb-5 text-sm sm:text-base">
-                            {exp.desc}
-                          </p>
-                          <div className="flex flex-wrap gap-2 mb-6">
-                            {exp.details.map((detail) => (
-                              <span
-                                key={detail}
-                                className="px-2.5 py-1 rounded bg-[#0a0a0f] border border-cyan-400/25 font-mono text-xs text-cyan-200"
-                              >
-                                {detail}
-                              </span>
-                            ))}
-                          </div>
+                  <IoChevronDownOutline
+                    aria-hidden="true"
+                    className={`text-xl flex-shrink-0 transition-transform duration-200 self-end md:self-center ${
+                      isExpanded ? 'rotate-180 text-[#FF4B35]' : ''
+                    }`}
+                  />
+                </button>
 
-                          {(exp.github || exp.blog || exp.docs || exp.youtube || exp.projectMatch) && (
-                            <div className="flex flex-wrap gap-5 pt-5 border-t border-cyan-400/15 font-mono text-xs uppercase tracking-wider">
-                              {exp.github && (
-                                <a
-                                  href={exp.github}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex items-center gap-2 text-cyan-300 hover:text-fuchsia-300 transition-colors"
-                                >
-                                  <IoLogoGithub className="text-base" /> GitHub
-                                </a>
-                              )}
-                              {exp.blog && (
-                                <a
-                                  href={exp.blog}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex items-center gap-2 text-cyan-300 hover:text-fuchsia-300 transition-colors"
-                                >
-                                  <IoDocumentTextOutline className="text-base" /> Blog
-                                </a>
-                              )}
-                              {exp.docs && (
-                                <a
-                                  href={exp.docs}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex items-center gap-2 text-cyan-300 hover:text-fuchsia-300 transition-colors"
-                                >
-                                  <IoDocumentTextOutline className="text-base" /> Docs
-                                </a>
-                              )}
-                              {exp.youtube && (
-                                <a
-                                  href={exp.youtube}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex items-center gap-2 text-cyan-300 hover:text-fuchsia-300 transition-colors"
-                                >
-                                  <IoVideocamOutline className="text-base" /> Demo
-                                </a>
-                              )}
-                              {exp.projectMatch && (
-                                <button
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    window.dispatchEvent(
-                                      new CustomEvent('highlight-project', { detail: { id: exp.projectMatch } })
-                                    );
-                                  }}
-                                  className="flex items-center gap-2 text-fuchsia-300 hover:text-cyan-300 transition-colors cursor-pointer bg-transparent border-0 p-0"
-                                >
-                                  <IoArrowForwardOutline className="text-base" /> Inspect Project
-                                </button>
-                              )}
-                            </div>
-                          )}
+                <AnimatePresence initial={false}>
+                  {isExpanded && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div
+                        className={`px-4 sm:px-8 pb-7 pt-5 ${
+                          isVermilion
+                            ? 'bg-[#171110] text-[#F5EFE6] border-t border-[#2F2421]'
+                            : 'bg-[#161110] text-[#F5EFE6] border-t border-[#2F2421]'
+                        }`}
+                      >
+                        <p className="text-[#EDE4D8] leading-relaxed max-w-[68ch] mb-5 text-sm sm:text-base">
+                          {exp.desc}
+                        </p>
+
+                        <div className="flex flex-wrap gap-2 mb-5">
+                          {exp.details.map((detail) => (
+                            <span
+                              key={detail}
+                              className="px-3 py-1 bg-[#0D0A09] border border-[#2F2421] font-mono text-xs text-[#F5EFE6]"
+                            >
+                              {detail}
+                            </span>
+                          ))}
                         </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </motion.div>
+
+                        {(exp.github || exp.blog || exp.docs || exp.youtube || exp.projectMatch) && (
+                          <div className="flex flex-wrap gap-5 pt-4 border-t border-[#2F2421] font-arch text-xs font-semibold uppercase tracking-wider">
+                            {exp.github && (
+                              <a
+                                href={exp.github}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 text-[#FF705E] hover:text-[#F5EFE6] transition-colors"
+                              >
+                                <IoLogoGithub className="text-base" aria-hidden="true" />
+                                <span>GitHub</span>
+                              </a>
+                            )}
+                            {exp.blog && (
+                              <a
+                                href={exp.blog}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 text-[#FF705E] hover:text-[#F5EFE6] transition-colors"
+                              >
+                                <IoDocumentTextOutline className="text-base" aria-hidden="true" />
+                                <span>Blog</span>
+                              </a>
+                            )}
+                            {exp.docs && (
+                              <a
+                                href={exp.docs}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 text-[#FF705E] hover:text-[#F5EFE6] transition-colors"
+                              >
+                                <IoDocumentTextOutline className="text-base" aria-hidden="true" />
+                                <span>Docs</span>
+                              </a>
+                            )}
+                            {exp.youtube && (
+                              <a
+                                href={exp.youtube}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 text-[#FF705E] hover:text-[#F5EFE6] transition-colors"
+                              >
+                                <IoVideocamOutline className="text-base" aria-hidden="true" />
+                                <span>Demo</span>
+                              </a>
+                            )}
+                            {exp.projectMatch && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  window.dispatchEvent(
+                                    new CustomEvent('highlight-project', {
+                                      detail: { id: exp.projectMatch },
+                                    })
+                                  )
+                                }
+                                className="inline-flex items-center gap-2 text-[#D9B68C] hover:text-[#FF4B35] transition-colors cursor-pointer"
+                              >
+                                <IoArrowForwardOutline className="text-base" aria-hidden="true" />
+                                <span>Inspect Specimen</span>
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             );
           })}
         </div>

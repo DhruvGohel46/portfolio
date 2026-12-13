@@ -1,15 +1,15 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  IoTerminalOutline,
   IoCloseOutline,
-  IoSend,
-  IoSparklesOutline,
+  IoArrowForwardOutline,
   IoExpandOutline,
   IoContractOutline,
   IoRefreshOutline,
+  IoCompassOutline,
 } from 'react-icons/io5';
 import ReactMarkdown from 'react-markdown';
 import ParticleOrb from './ParticleOrb';
@@ -17,23 +17,31 @@ import ParticleOrb from './ParticleOrb';
 const DEFAULT_WELCOME_MESSAGE = {
   role: 'assistant',
   content: JSON.stringify({
-    heading: 'NEURAL_GUIDE // ONLINE',
+    heading: 'Atlas Architecture & Research Guide',
     paragraphs: [
-      "Welcome to Dhruv's Cyberdeck! I'm his AI portfolio guide. Ask me about his OS security research, SARDET satellite vision pipeline, InfoOS multi-agent retail suite, or hackathon builds.",
-      'I remember our conversation context so you can ask follow-ups or request repository links anytime.',
+      "Welcome inside Dhruv Gohel's Observatory. Query any orbital installation—from kernel-level security research and satellite SAR computer vision to 7-agent offline orchestration.",
+      'Context persists across turns, so feel free to ask follow-up questions about codebases, benchmarks, hackathons, or credentials.',
     ],
     bullets: [
-      'Ask about SARDET (YOLO11-OBB + ConvNeXt) or InfoOS POS',
-      'Explore Smart India Hackathon, GDG Autonomous Hacks & Hack Innovate',
-      'Inspect Project Shrink OS privilege escalation research & certifications',
+      'SARDET — 93.05% mAP@50 optical & 79.28% SAR satellite intelligence pipeline',
+      'InfoOS POS — 7-agent offline state graph & 0-token fast-path SQLite core',
+      'Project Shrink — Windows 10/11 privilege boundaries & persistence research',
     ],
-    closing: 'Which system would you like to decrypt first?',
+    closing: 'Select a research thread below or enter any question directly.',
   }),
 };
 
-const STORAGE_KEY = 'dhruv_portfolio_chat_history_v2';
+const QUICK_THREADS = [
+  { label: 'SARDET Pipeline', prompt: 'Tell me about SARDET' },
+  { label: 'InfoOS Architecture', prompt: 'Explain InfoOS POS multi-agent architecture' },
+  { label: 'OS Security', prompt: 'What is Project Shrink?' },
+  { label: 'Contact & Seals', prompt: 'Share contact email and certifications' },
+];
+
+const STORAGE_KEY = 'dhruv_portfolio_atlas_chat_v3';
 
 export default function AIAssistant() {
+  const [mounted, setMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
   const [messages, setMessages] = useState([DEFAULT_WELCOME_MESSAGE]);
@@ -41,8 +49,10 @@ export default function AIAssistant() {
   const [isLoading, setIsLoading] = useState(false);
   const [currentStep, setCurrentStep] = useState(null);
   const messagesEndRef = useRef(null);
+  const inputRef = useRef(null);
 
   useEffect(() => {
+    setMounted(true);
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -59,8 +69,21 @@ export default function AIAssistant() {
   }, [messages]);
 
   useEffect(() => {
-    if (isOpen) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (isOpen) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      const t = setTimeout(() => inputRef.current?.focus(), 80);
+      return () => clearTimeout(t);
+    }
   }, [messages, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
 
   const handleClearChat = () => {
     setMessages([DEFAULT_WELCOME_MESSAGE]);
@@ -69,16 +92,15 @@ export default function AIAssistant() {
     } catch {}
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) return;
+  const sendQuery = async (queryText) => {
+    const trimmed = queryText.trim();
+    if (!trimmed || isLoading) return;
 
-    const userMessage = input.trim();
     setInput('');
-    const currentMessages = [...messages, { role: 'user', content: userMessage }];
+    const currentMessages = [...messages, { role: 'user', content: trimmed }];
     setMessages(currentMessages);
     setIsLoading(true);
-    setCurrentStep('Querying neural portfolio index...');
+    setCurrentStep('Indexing Atlas archives…');
 
     const historyPayload = currentMessages
       .filter((m) => m.role === 'user' || m.role === 'assistant' || m.role === 'model')
@@ -88,7 +110,7 @@ export default function AIAssistant() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: userMessage, history: historyPayload }),
+        body: JSON.stringify({ prompt: trimmed, history: historyPayload }),
       });
 
       if (!res.ok) throw new Error('Network response was not ok');
@@ -99,7 +121,7 @@ export default function AIAssistant() {
       for (const rawStep of steps) {
         const match = rawStep.match(/setThinkingStep\(['"](.*)['"]\)/);
         setCurrentStep(match ? match[1] : rawStep);
-        await new Promise((resolve) => setTimeout(resolve, 450));
+        await new Promise((resolve) => setTimeout(resolve, 320));
       }
 
       const rawText = typeof text === 'object' ? JSON.stringify(text) : text;
@@ -110,10 +132,10 @@ export default function AIAssistant() {
         {
           role: 'assistant',
           content: JSON.stringify({
-            heading: 'UPLINK_RETRY',
+            heading: 'Signal Interrupted',
             paragraphs: [
-              'Encountered a temporary signal interference, but the local neural guide is still online.',
-              'Try asking again about SARDET, InfoOS, Project Shrink, or hackathons.',
+              'The remote model did not respond cleanly, while local repository indexing remains active.',
+              'Try querying SARDET, InfoOS POS, Project Shrink, hackathons, or contact details.',
             ],
           }),
         },
@@ -124,6 +146,11 @@ export default function AIAssistant() {
     }
   };
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    sendQuery(input);
+  };
+
   const renderMessageContent = (content) => {
     const mdComponents = {
       a: ({ href, children }) => (
@@ -131,7 +158,7 @@ export default function AIAssistant() {
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-cyan-300 hover:text-fuchsia-300 underline font-bold"
+          className="text-[#FF705E] hover:text-[#EDE4D8] underline decoration-[#FF4B35]/60 underline-offset-4 font-semibold transition-colors"
         >
           {children}
         </a>
@@ -145,22 +172,25 @@ export default function AIAssistant() {
         return (
           <div className="space-y-3 font-sans text-sm leading-relaxed text-left">
             {parsed.heading && (
-              <h4 className="font-cyber text-xs sm:text-sm font-bold text-cyan-300 tracking-wider mb-1.5">
+              <h4 className="font-display text-lg font-bold text-[#F5EFE6] tracking-tight">
                 {parsed.heading}
               </h4>
             )}
             {parsed.paragraphs &&
               parsed.paragraphs.map((para, idx) => (
-                <div key={idx} className="text-[#d6d6f5] leading-relaxed whitespace-pre-wrap">
+                <div key={idx} className="text-[#EDE4D8] leading-relaxed whitespace-pre-wrap">
                   <ReactMarkdown components={mdComponents}>{para}</ReactMarkdown>
                 </div>
               ))}
             {parsed.bullets && parsed.bullets.length > 0 && (
-              <ul className="list-none space-y-1.5 pl-1 my-2">
+              <ul className="list-none space-y-2 pt-1">
                 {parsed.bullets.map((bullet, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-[#d6d6f5]">
-                    <span className="text-cyan-400 font-bold select-none">›</span>
-                    <span className="flex-1">
+                  <li key={idx} className="flex items-start gap-2.5 text-[#EDE4D8]">
+                    <span
+                      className="w-1.5 h-1.5 mt-2 bg-[#FF4B35] flex-shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span className="flex-1 text-[13.5px]">
                       <ReactMarkdown components={mdComponents}>{bullet}</ReactMarkdown>
                     </span>
                   </li>
@@ -168,7 +198,7 @@ export default function AIAssistant() {
               </ul>
             )}
             {parsed.closing && (
-              <div className="text-xs font-mono text-cyan-400/80 border-t border-cyan-400/20 pt-2 mt-2">
+              <div className="text-[11.5px] font-mono text-[#B5A89E] border-t border-[#2F2421] pt-2.5 mt-3">
                 <ReactMarkdown components={mdComponents}>{parsed.closing}</ReactMarkdown>
               </div>
             )}
@@ -178,7 +208,7 @@ export default function AIAssistant() {
     } catch {}
 
     return (
-      <div className="prose prose-sm prose-invert max-w-none break-words font-sans text-sm leading-relaxed text-left [&_a]:text-cyan-300 [&_a]:underline">
+      <div className="prose prose-sm prose-invert max-w-none break-words font-sans text-sm leading-relaxed text-left [&_a]:text-[#FF705E] [&_a]:underline">
         <ReactMarkdown>{content}</ReactMarkdown>
       </div>
     );
@@ -188,164 +218,200 @@ export default function AIAssistant() {
     <>
       <AnimatePresence>
         {!isOpen && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: [0, -8, 0] }}
-            exit={{ opacity: 0, scale: 0.8, y: 15 }}
-            transition={{
-              opacity: { duration: 0.35 },
-              scale: { type: 'spring', stiffness: 300, damping: 25 },
-              y: { repeat: Infinity, duration: 2.8, ease: 'easeInOut' },
-            }}
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.94 }}
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            whileHover={{ y: -2, scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-[88px] sm:bottom-6 left-4 sm:left-6 z-50 group cursor-pointer flex items-center select-none"
-            role="button"
-            aria-label="Open Dhruv's AI Assistant"
+            className="fixed bottom-20 lg:bottom-6 left-4 sm:left-6 z-40 group cursor-pointer flex items-center gap-3.5 select-none bg-[#161110]/95 backdrop-blur-md border border-[#FF4B35]/75 hover:border-[#FF4B35] pl-2 pr-4 sm:pr-5 py-2 sm:py-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.75)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4B35] pointer-events-auto"
+            aria-label="Open Dhruv's AI Atlas Guide"
           >
-            <div className="relative flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full bg-cyan-400/25 blur-2xl opacity-60 group-hover:opacity-100 transition-all duration-500 pointer-events-none" />
-              <div className="hidden sm:block">
-                <ParticleOrb size={112} />
-              </div>
-              <div className="sm:hidden">
-                <ParticleOrb size={84} />
-              </div>
+            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-[#0D0A09] border border-[#FF4B35]/45 group-hover:border-[#FF4B35] flex items-center justify-center flex-shrink-0 transition-colors">
+              <ParticleOrb size={46} />
             </div>
-
-            <div className="ml-2 pointer-events-none opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
-              <div className="glass-panel border border-cyan-400/50 rounded-lg px-3.5 py-2 shadow-[0_0_20px_rgba(0,255,255,0.25)] flex items-center gap-2 whitespace-nowrap">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
-                <span className="font-mono text-xs font-semibold tracking-wider text-cyan-300 uppercase">
-                  NEURAL_AI_GUIDE
-                </span>
-              </div>
+            <div className="flex flex-col text-left leading-tight">
+              <span className="font-arch text-sm sm:text-base font-bold tracking-wide text-[#F5EFE6] flex items-center gap-2">
+                <span>Ask Atlas</span>
+                <span className="w-2 h-2 rounded-full bg-[#FF4B35]" aria-hidden="true" />
+              </span>
+              <span className="font-mono text-[10px] sm:text-[11px] text-[#FF705E] uppercase tracking-wider mt-0.5">
+                AI Research Guide
+              </span>
             </div>
-          </motion.div>
+          </motion.button>
         )}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.92, y: 20 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            className={`fixed z-50 flex flex-col overflow-hidden glass-panel border border-cyan-400/40 shadow-[0_0_45px_rgba(0,255,255,0.2)] bottom-0 left-0 w-full rounded-t-2xl sm:bottom-6 sm:left-6 sm:rounded-xl transition-all duration-300 ${
-              isMaximized
-                ? 'h-[94vh] sm:w-[680px] sm:h-[780px] sm:max-h-[90vh]'
-                : 'h-[86vh] sm:w-[410px] sm:h-[560px] sm:max-h-[82vh]'
-            }`}
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between p-3.5 border-b border-cyan-400/25 bg-[#0d0d16]/90">
-              <div className="flex items-center gap-3">
-                <div className="relative w-9 h-9 rounded-lg bg-[#0a0a0f] border border-cyan-400/40 flex items-center justify-center overflow-hidden">
-                  <ParticleOrb size={32} />
-                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#39FF14]" />
-                </div>
-                <div>
-                  <h3 className="font-cyber font-bold text-xs sm:text-sm text-cyan-200 tracking-wide">
-                    NEURAL_GUIDE // AI
-                  </h3>
-                  <div className="font-mono text-[10px] text-cyan-400/75 uppercase tracking-wider">
-                    Context-Aware • Online
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {isOpen && (
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Atlas Intelligence Guide"
+                initial={{ opacity: 0, scale: 0.96, y: 14 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 14 }}
+                transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+                style={{ transformOrigin: 'bottom left' }}
+                className={`fixed z-[75] flex flex-col overflow-hidden bg-[#0D0A09]/95 backdrop-blur-xl border border-[#2F2421] border-t-2 border-t-[#FF4B35] shadow-[0_32px_90px_rgba(0,0,0,0.85)] bottom-0 inset-x-0 md:inset-x-auto md:bottom-5 md:left-5 overscroll-contain pointer-events-auto ${
+                  isMaximized
+                    ? 'h-[92dvh] md:w-[680px] md:h-[760px] md:max-h-[88vh]'
+                    : 'h-[85dvh] md:w-[445px] md:h-[590px] md:max-h-[82vh]'
+                }`}
+              >
+                {/* Architectural Masthead */}
+                <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#2F2421] bg-[#161110]">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 bg-[#0D0A09] border border-[#FF4B35]/40 flex items-center justify-center flex-shrink-0">
+                      <ParticleOrb size={30} />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-display text-lg font-bold text-[#F5EFE6] leading-none">
+                        Atlas <span className="italic font-normal text-[#FF4B35]">Guide</span>
+                      </h3>
+                      <div className="font-mono text-[10px] text-[#B5A89E] uppercase tracking-widest mt-1 truncate">
+                        Observatory &amp; Systems Compendium
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 flex-shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleClearChat}
+                      className="w-9 h-9 flex items-center justify-center text-[#B5A89E] hover:text-[#F5EFE6] hover:bg-[#211917] transition-colors cursor-pointer"
+                      aria-label="Reset conversation"
+                      title="Reset thread"
+                    >
+                      <IoRefreshOutline className="text-lg" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsMaximized(!isMaximized)}
+                      className="hidden md:flex w-9 h-9 items-center justify-center text-[#B5A89E] hover:text-[#F5EFE6] hover:bg-[#211917] transition-colors cursor-pointer"
+                      aria-label={isMaximized ? 'Restore size' : 'Expand window'}
+                      title={isMaximized ? 'Restore window' : 'Expand window'}
+                    >
+                      {isMaximized ? (
+                        <IoContractOutline className="text-lg" />
+                      ) : (
+                        <IoExpandOutline className="text-lg" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsOpen(false)}
+                      className="w-9 h-9 flex items-center justify-center text-[#B5A89E] hover:text-[#171110] hover:bg-[#FF4B35] transition-colors cursor-pointer"
+                      aria-label="Close AI guide"
+                    >
+                      <IoCloseOutline className="text-xl" />
+                    </button>
                   </div>
                 </div>
-              </div>
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={handleClearChat}
-                  className="p-2 text-cyan-400/70 hover:text-cyan-300 hover:bg-cyan-400/10 rounded-lg transition-colors cursor-pointer"
-                  aria-label="Clear chat"
-                >
-                  <IoRefreshOutline className="text-lg" />
-                </button>
-                <button
-                  onClick={() => setIsMaximized(!isMaximized)}
-                  className="p-2 text-cyan-400/70 hover:text-cyan-300 hover:bg-cyan-400/10 rounded-lg transition-colors cursor-pointer"
-                  aria-label={isMaximized ? 'Minimize' : 'Maximize'}
-                >
-                  {isMaximized ? <IoContractOutline className="text-lg" /> : <IoExpandOutline className="text-lg" />}
-                </button>
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="p-2 text-cyan-400/70 hover:text-fuchsia-300 hover:bg-fuchsia-400/10 rounded-lg transition-colors cursor-pointer"
-                  aria-label="Close chat"
-                >
-                  <IoCloseOutline className="text-lg" />
-                </button>
-              </div>
-            </div>
 
-            {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#0a0a0f]/75">
-              {messages.map((msg, idx) => (
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  key={idx}
-                  className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                >
-                  <div
-                    className={`max-w-[88%] rounded-xl px-4 py-3 ${
-                      msg.role === 'user'
-                        ? 'bg-cyan-400 text-black rounded-tr-none font-sans text-sm font-semibold shadow-[0_0_15px_rgba(0,255,255,0.3)]'
-                        : 'bg-[#12121d] border border-cyan-400/25 text-foreground rounded-tl-none'
-                    }`}
+                {/* Quick Research Threads Strip */}
+                <div className="px-4 py-2.5 bg-[#161110]/75 border-b border-[#2F2421] flex items-center gap-2 overflow-x-auto">
+                  <IoCompassOutline className="text-[#FF4B35] text-sm flex-shrink-0" aria-hidden="true" />
+                  {QUICK_THREADS.map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      disabled={isLoading}
+                      onClick={() => sendQuery(item.prompt)}
+                      className="flex-shrink-0 px-2.5 py-1 bg-[#0D0A09] border border-[#2F2421] hover:border-[#FF4B35] text-[11px] font-mono text-[#EDE4D8] hover:text-[#FF705E] transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Editorial Message Plates */}
+                <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+                  {messages.map((msg, idx) => {
+                    const isUser = msg.role === 'user';
+                    return (
+                      <div
+                        key={idx}
+                        className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
+                      >
+                        <div
+                          className={`max-w-[90%] ${
+                            isUser
+                              ? 'bg-[#EDE4D8] text-[#171110] border border-[#D5C6B5] px-4 py-3 font-arch text-sm font-semibold'
+                              : 'bg-[#161110] border border-[#2F2421] border-l-2 border-l-[#FF4B35] p-4 text-[#F5EFE6]'
+                          }`}
+                        >
+                          <div
+                            className={`font-mono text-[10px] uppercase tracking-wider mb-2 flex items-center justify-between gap-4 pb-1.5 border-b ${
+                              isUser
+                                ? 'text-[#8F1F12] border-[#171110]/15'
+                                : 'text-[#FF705E] border-[#2F2421]'
+                            }`}
+                          >
+                            <span>{isUser ? 'Visitor Inquiry' : 'Atlas Oracle Plate'}</span>
+                            <span className="tabular-nums opacity-70">
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                          </div>
+                          {renderMessageContent(msg.content)}
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {isLoading && (
+                    <div className="flex justify-start" aria-live="polite">
+                      <div className="bg-[#161110] border border-[#2F2421] border-l-2 border-l-[#FF4B35] px-4 py-3.5 w-[88%] flex items-center gap-3">
+                        <span className="w-2 h-2 bg-[#FF4B35] animate-pulse flex-shrink-0" />
+                        <span className="font-mono text-xs text-[#EDE4D8]">
+                          {currentStep || 'Traversing portfolio archives…'}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                  <div ref={messagesEndRef} />
+                </div>
+
+                {/* Architectural Input Tray */}
+                <div className="p-4 border-t border-[#2F2421] bg-[#161110]">
+                  <form
+                    onSubmit={handleSubmit}
+                    className="flex items-center gap-2 bg-[#0D0A09] border border-[#2F2421] focus-within:border-[#FF4B35] p-1.5 transition-colors"
                   >
-                    {msg.role !== 'user' && (
-                      <div className="font-mono text-[10px] text-cyan-400 mb-2 flex items-center gap-1.5 border-b border-cyan-400/15 pb-1">
-                        <IoSparklesOutline />
-                        <span>NEURAL_RESPONSE</span>
-                      </div>
-                    )}
-                    {renderMessageContent(msg.content)}
-                  </div>
-                </motion.div>
-              ))}
-
-              {isLoading && (
-                <div className="flex justify-start">
-                  <div className="bg-[#12121d] border border-cyan-400/25 rounded-xl rounded-tl-none p-3.5 w-[85%]">
-                    {currentStep && (
-                      <div className="flex items-center gap-2 font-mono text-xs text-cyan-300">
-                        <IoTerminalOutline className="animate-pulse" />
-                        <span className="animate-pulse">{currentStep}</span>
-                      </div>
-                    )}
-                  </div>
+                    <label htmlFor="ai-guide-input" className="sr-only">
+                      Ask about Dhruv Gohel&apos;s work
+                    </label>
+                    <input
+                      id="ai-guide-input"
+                      ref={inputRef}
+                      type="text"
+                      value={input}
+                      onChange={(e) => setInput(e.target.value)}
+                      placeholder="Ask about SARDET, InfoOS, OS security, contact…"
+                      className="flex-1 bg-transparent px-2.5 py-2 focus:outline-none text-sm font-sans text-[#F5EFE6] placeholder:text-[#8C7E74]"
+                      disabled={isLoading}
+                    />
+                    <button
+                      type="submit"
+                      disabled={!input.trim() || isLoading}
+                      className="w-10 h-10 bg-[#FF4B35] text-[#171110] flex items-center justify-center disabled:opacity-40 hover:bg-[#FF705E] transition-colors cursor-pointer active:scale-[0.97] flex-shrink-0"
+                      aria-label="Send message"
+                    >
+                      <IoArrowForwardOutline className="text-lg" />
+                    </button>
+                  </form>
                 </div>
-              )}
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Input */}
-            <div className="p-3.5 border-t border-cyan-400/25 bg-[#0d0d16]/95">
-              <form onSubmit={handleSubmit} className="flex gap-2">
-                <input
-                  type="text"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask about SARDET, InfoOS, security..."
-                  className="flex-1 bg-[#0a0a0f] border border-cyan-400/30 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-cyan-400 text-sm font-mono text-foreground placeholder:text-[#6b6b8d]"
-                  disabled={isLoading}
-                />
-                <button
-                  type="submit"
-                  disabled={!input.trim() || isLoading}
-                  className="w-10 h-10 rounded-lg bg-cyan-400 text-black flex items-center justify-center disabled:opacity-40 hover:bg-cyan-300 transition-colors cursor-pointer shadow-[0_0_12px_rgba(0,255,255,0.4)]"
-                  aria-label="Send message"
-                >
-                  <IoSend className="text-sm ml-0.5" />
-                </button>
-              </form>
-            </div>
-          </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </>
   );
 }

@@ -7,11 +7,11 @@ export default function Hackathons() {
   return (
     <ExperienceSection
       id="hackathons"
-      tagLabel="ARENA"
-      tagValue="COMPETITIVE_OUTPUT"
-      title="Hackathons & Finals."
+      title="Hackathons &"
+      accentWord="Finals."
+      subtitle="High-pressure prototypes engineered for offline resilience, real-time vision, and emergency dispatch."
       items={hackathons}
-      muted
+      theme="vermilion"
     />
   );
 }

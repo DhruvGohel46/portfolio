@@ -7,10 +7,11 @@ export default function Internships() {
   return (
     <ExperienceSection
       id="internships"
-      tagLabel="TIMELINE"
-      tagValue="INTERNSHIPS_AND_LEADERSHIP"
-      title="Internships & Leadership."
+      title="Internships &"
+      accentWord="Leadership."
+      subtitle="Applied security internships, thread-safe Python engineering, and university technical leadership."
       items={internships}
+      theme="obsidian"
     />
   );
 }
